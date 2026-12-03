@@ -1,0 +1,73 @@
+==================================================
+       SPAM CLASSIFICATION - MODEL REPORT
+       Version: 01
+==================================================
+
+Total messages: 5572
+Training size: 4457
+Test size: 1115
+Vocabulary size (TF-IDF): 31250
+
+--------------------------------------------------
+[1] NAIVE BAYES
+--------------------------------------------------
+Accuracy: 96.23%
+Confusion Matrix:
+[[966   0]
+ [ 42 107]]
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       966
+        spam       1.00      0.72      0.84       149
+
+    accuracy                           0.96      1115
+   macro avg       0.98      0.86      0.91      1115
+weighted avg       0.96      0.96      0.96      1115
+
+
+--------------------------------------------------
+[2] LOGISTIC REGRESSION
+--------------------------------------------------
+Accuracy: 96.14%
+Confusion Matrix:
+[[966   0]
+ [ 43 106]]
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       966
+        spam       1.00      0.71      0.83       149
+
+    accuracy                           0.96      1115
+   macro avg       0.98      0.86      0.90      1115
+weighted avg       0.96      0.96      0.96      1115
+
+
+--------------------------------------------------
+[3] RANDOM FOREST
+--------------------------------------------------
+Accuracy: 96.77%
+Confusion Matrix:
+[[966   0]
+ [ 36 113]]
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       966
+        spam       1.00      0.76      0.86       149
+
+    accuracy                           0.97      1115
+   macro avg       0.98      0.88      0.92      1115
+weighted avg       0.97      0.97      0.97      1115
+
+
+--------------------------------------------------
+[4] TEST WITH NEW MESSAGES
+--------------------------------------------------
+MESSAGE                                  | NAIVE BAYES  | LOGISTIC REG. | RANDOM FOREST
+-------------------------------------------------------------------------------------
+Congratulations! You won a free iPhon... | SPAM         | SPAM         | SPAM        
+Hey, are we still meeting for lunch t... | HAM          | HAM          | HAM         
+URGENT: Your account has been suspend... | HAM          | HAM          | HAM         
+Ok, I'll call you when I get home.       | HAM          | HAM          | HAM         
