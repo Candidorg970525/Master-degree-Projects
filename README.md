@@ -1,2 +1,7 @@
-# Master-degree-Projects
-This repository contains all the projects completed for the courses taken during the master's degree in AI.
+# 📚 AI Master’s Degree Projects
+
+Welcome to my repository for projects from my master’s degree program. Here, you will find the work completed for each course.
+
+## 📖 Courses
+
+- [Machine Learning](./Machine-Learning)
