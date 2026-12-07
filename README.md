@@ -5,3 +5,4 @@ Welcome to my repository for projects from my master’s degree program. Here, y
 ## 📖 Courses
 
 - [Machine Learning](./Machine-Learning)
+- [Statistical Models and Machine Learning](https://github.com/Candidorg970525/Statistical-Models-and-Machine-Learning)
