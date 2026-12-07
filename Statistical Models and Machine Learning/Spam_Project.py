@@ -19,8 +19,14 @@ from scipy.stats import friedmanchisquare
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+# ==========================================
+# CONFIGURACIÓN DE RUTAS DINÁMICAS
+# ==========================================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 # ---------- STEP 1: Load data ----------
-df = pd.read_csv('Machine-Learning/Data/SMSSpamCollection', sep='\t', header=None, names=['label', 'message'])
+ruta_csv = os.path.join(BASE_DIR, 'Data', 'SMSSpamCollection')
+df = pd.read_csv(ruta_csv, sep='\t', header=None, names=['label', 'message'])
 print("Total messages:", len(df))
 print(df['label'].value_counts())
 print()
@@ -130,23 +136,66 @@ for msg, p_nb, p_lr, p_rf in zip(new_messages, pred_nb, pred_lr, pred_rf):
     msg_short = (msg[:37] + '...') if len(msg) > 40 else msg
     print(f"{msg_short:<40} | {p_nb.upper():<12} | {p_lr.upper():<12} | {p_rf.upper():<12}")
 
-# ---------- STEP 7: Generate Text Report ----------
+
+# ==========================================
+# STEP 7: INFERENTIAL STATISTICAL ANALYSIS
+# ==========================================
+print("\n" + "="*60)
+print("       INFERENTIAL STATISTICAL ANALYSIS")
+print("="*60)
+
+print("\n--- 1. CROSS-VALIDATION (5-FOLD) ---")
+cv_nb = cross_val_score(model_nb, X_train_vec, y_train, cv=5, scoring='accuracy')
+cv_lr = cross_val_score(model_lr, X_train_vec, y_train, cv=5, scoring='accuracy')
+cv_rf = cross_val_score(model_rf, X_train_vec, y_train, cv=5, scoring='accuracy')
+
+print(f"Naive Bayes CV Accuracy: {cv_nb.mean():.4f} (+/- {cv_nb.std():.4f})")
+print(f"Logistic Reg. CV Accuracy: {cv_lr.mean():.4f} (+/- {cv_lr.std():.4f})")
+print(f"Random Forest CV Accuracy: {cv_rf.mean():.4f} (+/- {cv_rf.std():.4f})")
+
+print("\n--- 2. FRIEDMAN TEST (STATISTICAL COMPARISON) ---")
+stat, p_value = friedmanchisquare(cv_nb, cv_lr, cv_rf)
+print(f"Friedman Statistic: {stat:.4f}")
+print(f"P-value: {p_value:.4f}")
+
+if p_value < 0.05:
+    print("Statistical Conclusion: Since p < 0.05, we REJECT the Null Hypothesis.")
+    print("There are significant differences between the models' performance.")
+else:
+    print("Statistical Conclusion: Since p >= 0.05, we FAIL TO REJECT the Null Hypothesis.")
+    print("There is not enough evidence of differences between the models.")
+
+print("\n--- 3. BOXPLOT GENERATION ---")
+plt.figure(figsize=(10, 6))
+sns.boxplot(data=[cv_nb, cv_lr, cv_rf], palette="Set2")
+plt.xticks([0, 1, 2], ['Naive Bayes', 'Logistic Regression', 'Random Forest'])
+plt.title('Accuracy Distribution in Cross-Validation (5-Fold)', fontsize=14)
+plt.ylabel('Accuracy', fontsize=12)
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+
+# Guardar la imagen dinámicamente
+ruta_plots = os.path.join(BASE_DIR, 'Plots')
+os.makedirs(ruta_plots, exist_ok=True)
+plt.savefig(os.path.join(ruta_plots, 'boxplot_cross_validation.png'), dpi=300, bbox_inches='tight')
+print(f"Plot saved at: {os.path.join(ruta_plots, 'boxplot_cross_validation.png')}")
+plt.show()
+
+
+# ==========================================
+# STEP 8: GENERATE TEXT REPORT
+# ==========================================
 print("\nGenerating report file...")
 
-# Create folder inside Machine-Learning if it doesn't exist
-os.makedirs("Machine-Learning/ModelsReport", exist_ok=True)
+# Crear carpeta de reportes dinámicamente
+ruta_reportes = os.path.join(BASE_DIR, 'ModelsReport')
+os.makedirs(ruta_reportes, exist_ok=True)
 
-# Logic to find the next available number (01, 02, 03...)
 counter = 1
 while True:
-    # Format number with two digits (e.g., 01, 02)
     file_name = f"Models_Report{counter:02d}.txt"
-    file_path = os.path.join("Machine-Learning", "ModelsReport", file_name)
-    
-    # If file does NOT exist, use it and break loop
+    file_path = os.path.join(ruta_reportes, file_name)
     if not os.path.exists(file_path):
         break
-    # If it exists, add 1 to counter and try again
     counter += 1
 
 print(f"Generating: {file_name}...")
@@ -192,7 +241,16 @@ with open(file_path, "w", encoding="utf-8") as f:
     f.write("Classification Report:\n")
     f.write(classification_report(y_test, y_pred_rf) + "\n\n")
 
-    # --- 4. Test with new messages ---
+    # --- 4. COMPARATIVE SUMMARY (AQUÍ ESTÁ EL CAMBIO) ---
+    f.write("==================================================\n")
+    f.write("           COMPARATIVE SUMMARY\n")
+    f.write("==================================================\n")
+    f.write(f"Naive Bayes      -> Accuracy: {acc_nb*100:.2f}%\n")
+    f.write(f"Logistic Reg.    -> Accuracy: {acc_lr*100:.2f}%\n")
+    f.write(f"Random Forest    -> Accuracy: {acc_rf*100:.2f}%\n")
+    f.write("==================================================\n\n")
+
+    # --- 5. Test with new messages ---
     f.write("--------------------------------------------------\n")
     f.write("[4] TEST WITH NEW MESSAGES\n")
     f.write("--------------------------------------------------\n")
@@ -202,49 +260,26 @@ with open(file_path, "w", encoding="utf-8") as f:
         msg_short = (msg[:37] + '...') if len(msg) > 40 else msg
         f.write(f"{msg_short:<40} | {p_nb.upper():<12} | {p_lr.upper():<12} | {p_rf.upper():<12}\n")
 
+    # --- 6. INFERENTIAL STATISTICAL ANALYSIS ---
+    f.write("\n" + "="*60 + "\n")
+    f.write("       INFERENTIAL STATISTICAL ANALYSIS\n")
+    f.write("="*60 + "\n\n")
+    
+    f.write("--- 1. CROSS-VALIDATION (5-FOLD) ---\n")
+    f.write(f"Naive Bayes CV Accuracy: {cv_nb.mean():.4f} (+/- {cv_nb.std():.4f})\n")
+    f.write(f"Logistic Reg. CV Accuracy: {cv_lr.mean():.4f} (+/- {cv_lr.std():.4f})\n")
+    f.write(f"Random Forest CV Accuracy: {cv_rf.mean():.4f} (+/- {cv_rf.std():.4f})\n\n")
+    
+    f.write("--- 2. FRIEDMAN TEST (STATISTICAL COMPARISON) ---\n")
+    f.write(f"Friedman Statistic: {stat:.4f}\n")
+    f.write(f"P-value: {p_value:.4f}\n")
+    
+    if p_value < 0.05:
+        f.write("Statistical Conclusion: Since p < 0.05, we REJECT the Null Hypothesis.\n")
+        f.write("There are significant differences between the models' performance.\n")
+    else:
+        f.write("Statistical Conclusion: Since p >= 0.05, we FAIL TO REJECT the Null Hypothesis.\n")
+        f.write("There is not enough evidence of differences between the models.\n")
+
 print(f"Report successfully generated at: {file_name}!")
-
-# ==========================================
-# STEP 8: INFERENTIAL STATISTICAL ANALYSIS
-# ==========================================
-print("\n" + "="*60)
-print("       INFERENTIAL STATISTICAL ANALYSIS")
-print("="*60)
-
-print("\n--- 1. CROSS-VALIDATION (5-FOLD) ---")
-# We use the training set for validation
-cv_nb = cross_val_score(model_nb, X_train_vec, y_train, cv=5, scoring='accuracy')
-cv_lr = cross_val_score(model_lr, X_train_vec, y_train, cv=5, scoring='accuracy')
-cv_rf = cross_val_score(model_rf, X_train_vec, y_train, cv=5, scoring='accuracy')
-
-print(f"Naive Bayes CV Accuracy: {cv_nb.mean():.4f} (+/- {cv_nb.std():.4f})")
-print(f"Logistic Reg. CV Accuracy: {cv_lr.mean():.4f} (+/- {cv_lr.std():.4f})")
-print(f"Random Forest CV Accuracy: {cv_rf.mean():.4f} (+/- {cv_rf.std():.4f})")
-
-print("\n--- 2. FRIEDMAN TEST (STATISTICAL COMPARISON) ---")
-stat, p_value = friedmanchisquare(cv_nb, cv_lr, cv_rf)
-print(f"Friedman Statistic: {stat:.4f}")
-print(f"P-value: {p_value:.4f}")
-
-if p_value < 0.05:
-    print("Statistical Conclusion: Since p < 0.05, we REJECT the Null Hypothesis.")
-    print("There are significant differences between the models' performance.")
-else:
-    print("Statistical Conclusion: Since p >= 0.05, we FAIL TO REJECT the Null Hypothesis.")
-    print("There is not enough evidence of differences between the models.")
-
-print("\n--- 3. BOXPLOT GENERATION ---")
-plt.figure(figsize=(10, 6))
-sns.boxplot(data=[cv_nb, cv_lr, cv_rf], palette="Set2")
-plt.xticks([0, 1, 2], ['Naive Bayes', 'Logistic Regression', 'Random Forest'])
-plt.title('Accuracy Distribution in Cross-Validation (5-Fold)', fontsize=14)
-plt.ylabel('Accuracy', fontsize=12)
-plt.grid(axis='y', linestyle='--', alpha=0.7)
-
-# Save the image automatically to the project folder
-os.makedirs("Machine-Learning/Plots", exist_ok=True)
-plt.savefig('Machine-Learning/Plots/boxplot_cross_validation.png', dpi=300, bbox_inches='tight')
-print("Plot saved at: Machine-Learning/Plots/boxplot_cross_validation.png")
-plt.show() # Display plot on screen
-
 print("\nStatistical analysis and report successfully completed!")

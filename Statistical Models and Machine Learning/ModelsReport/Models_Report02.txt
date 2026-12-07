@@ -1,6 +1,6 @@
 ==================================================
        SPAM CLASSIFICATION - MODEL REPORT
-       Version: 01
+       Version: 02
 ==================================================
 
 Total messages: 5572
@@ -62,6 +62,14 @@ Classification Report:
 weighted avg       0.97      0.97      0.97      1115
 
 
+==================================================
+           COMPARATIVE SUMMARY
+==================================================
+Naive Bayes      -> Accuracy: 96.23%
+Logistic Reg.    -> Accuracy: 96.14%
+Random Forest    -> Accuracy: 96.77%
+==================================================
+
 --------------------------------------------------
 [4] TEST WITH NEW MESSAGES
 --------------------------------------------------
@@ -71,3 +79,18 @@ Congratulations! You won a free iPhon... | SPAM         | SPAM         | SPAM
 Hey, are we still meeting for lunch t... | HAM          | HAM          | HAM         
 URGENT: Your account has been suspend... | HAM          | HAM          | HAM         
 Ok, I'll call you when I get home.       | HAM          | HAM          | HAM         
+
+============================================================
+       INFERENTIAL STATISTICAL ANALYSIS
+============================================================
+
+--- 1. CROSS-VALIDATION (5-FOLD) ---
+Naive Bayes CV Accuracy: 0.9488 (+/- 0.0059)
+Logistic Reg. CV Accuracy: 0.9168 (+/- 0.0053)
+Random Forest CV Accuracy: 0.9684 (+/- 0.0046)
+
+--- 2. FRIEDMAN TEST (STATISTICAL COMPARISON) ---
+Friedman Statistic: 10.0000
+P-value: 0.0067
+Statistical Conclusion: Since p < 0.05, we REJECT the Null Hypothesis.
+There are significant differences between the models' performance.
